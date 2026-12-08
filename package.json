@@ -1,0 +1,61 @@
+{
+  "name": "twitch-chat-studio",
+  "version": "0.1.0",
+  "description": "Customizable Twitch desktop chat client with floating panels, visual editor, emotes and moderation tools.",
+  "main": "main.cjs",
+  "author": "Twitch Chat Studio",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "dist": "electron-builder --win nsis",
+    "dist:portable": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.1"
+  },
+  "build": {
+    "appId": "com.twitchchatstudio.app",
+    "productName": "Twitch Chat Studio",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "index.html",
+      "styles.css",
+      "renderer.js",
+      "main.cjs",
+      "preload.cjs",
+      "overlay.html",
+      "overlay.css",
+      "overlay.js",
+      "package.json",
+      "README.md",
+      "node_modules/**"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Twitch Chat Studio",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "artifactName": "${productName}-Setup-${version}.${ext}"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

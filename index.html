@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; img-src 'self' https: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https: wss:; font-src 'self' https: data:; frame-src https:;" />
+  <title>Twitch Chat Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar" id="topbar">
+      <div class="brand"><div class="brand-mark">◈</div><div class="brand-name">Twitch Chat <b>Studio</b><span class="version">BETA</span></div></div>
+      <div class="top-center">
+        <label class="mode-select"><span class="status-dot green" id="modeDot"></span><select id="modeSelect"><option value="viewer">Viewer Mode · Зритель</option><option value="streamer">Streamer Mode · Стример</option></select><span class="chevron">⌄</span></label>
+        <div class="channel-quick"><span>#</span><input id="channelInput" value="twitch" aria-label="Twitch канал"/><button id="connectChannelBtn" class="btn btn-primary btn-small">Подключить чат</button></div>
+      </div>
+      <div class="window-actions"><button class="icon-btn" id="helpBtn" title="Справка">?</button><button class="icon-btn" id="minBtn" title="Свернуть">—</button><button class="icon-btn" id="maxBtn" title="Развернуть">□</button><button class="icon-btn close-btn" id="closeBtn" title="Закрыть">×</button></div>
+    </header>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-group">
+        <div class="sidebar-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+        <button class="nav-item active" data-panel="chatPanel"><span>▣</span> Чат</button>
+        <button class="nav-item" data-panel="emotePanel"><span>☻</span> Эмодзи и эмоуты</button>
+        <button class="nav-item" data-panel="appearancePanel"><span>✦</span> Оформление</button>
+        <button class="nav-item" data-panel="moderationPanel"><span>⬡</span> Модерация</button>
+        <button class="nav-item" data-panel="multiPanel"><span>▥</span> Multi-Chat</button>
+      </div>
+      <div class="sidebar-group">
+        <div class="sidebar-label">БИБЛИОТЕКА</div>
+        <button class="nav-item" data-panel="presetsPanel"><span>◈</span> Пресеты и темы</button>
+        <button class="nav-item" data-panel="extensionsPanel"><span>⌘</span> Расширения</button>
+        <button class="nav-item" data-panel="settingsPanel"><span>⚙</span> Настройки</button>
+      </div>
+      <div class="sidebar-spacer"></div>
+      <div class="account-card">
+        <div class="avatar" id="accountAvatar">◉</div>
+        <div class="account-meta"><b id="accountName">Демо-пользователь</b><small id="accountStatus">Локальный демо-режим</small></div>
+        <span class="online-dot" id="accountDot"></span>
+      </div>
+      <div class="sidebar-foot">Перетаскивайте панели за заголовок<br/>и меняйте их размер за угол.</div>
+    </aside>
+
+    <main class="workspace" id="workspace">
+      <!-- CHAT PANEL -->
+      <section class="panel chat-panel" id="chatPanel" data-panel="chatPanel" style="left:18px;top:18px;width:590px;height:570px">
+        <div class="panel-header drag-handle"><div class="panel-title"><span class="panel-symbol twitch-symbol">◈</span><div><b id="chatTitle">#twitch</b><small><span class="tiny-dot green" id="chatLiveDot"></span><span id="chatLiveText">Демо-чат · 842 зрителя</span></small></div></div><div class="panel-actions"><button class="icon-btn subtle" data-action="pin" title="Закрепить панель">⌖</button><button class="icon-btn subtle" data-action="hide" title="Скрыть панель">−</button><button class="icon-btn subtle" data-action="close" title="Закрыть панель">×</button></div></div>
+        <div class="chat-toolbar"><button class="tool-pill active">Сообщения</button><button class="tool-pill" id="chatUsersBtn">Участники <span class="counter">842</span></button><div class="toolbar-spacer"></div><button class="icon-btn subtle" id="chatFilterBtn" title="Фильтры">⚑</button><button class="icon-btn subtle" id="chatClearLocalBtn" title="Очистить локальный список">⌫</button></div>
+        <div class="messages" id="messagesList" aria-live="polite"></div>
+        <div class="chat-footer" id="composerWrap">
+          <div class="composer-tools"><button class="icon-btn subtle" id="openEmotesBtn" title="Эмоуты">☻</button><input id="messageInput" placeholder="Написать сообщение…" maxlength="500"/><button class="icon-btn subtle" id="quickGiftBtn" title="Быстрые эмоуты">✧</button><button class="send-btn" id="sendBtn" title="Отправить">➤</button></div>
+          <div class="composer-hint"><span id="composerModeHint">Сообщения отправляются в выбранный Twitch-канал после авторизации</span><span id="charCount">0 / 500</span></div>
+        </div>
+      </section>
+
+      <!-- EMOTE PANEL -->
+      <section class="panel emote-panel" id="emotePanel" data-panel="emotePanel" style="left:630px;top:18px;width:275px;height:420px">
+        <div class="panel-header drag-handle"><div class="panel-title"><span class="panel-symbol">☻</span><div><b>Эмоуты и эмодзи</b><small>Поиск по подключённым источникам</small></div></div><div class="panel-actions"><button class="icon-btn subtle" data-action="close">×</button></div></div>
+        <div class="provider-tabs" id="providerTabs"><button class="provider-tab active" data-provider="twitch">Twitch</button><button class="provider-tab" data-provider="bttv">BTTV</button><button class="provider-tab" data-provider="7tv">7TV</button><button class="provider-tab" data-provider="ffz">FFZ</button><button class="provider-tab" data-provider="emoji">Emoji</button></div>
+        <div class="emote-search"><span>⌕</span><input id="emoteSearch" placeholder="Найти эмоут…"/><button id="refreshEmotesBtn" title="Обновить">↻</button></div>
+        <div class="emote-grid" id="emoteGrid"></div>
+        <div class="emote-bottom"><span id="emoteSourceInfo">Демо-набор · подключите аккаунт для эмоутов канала</span><button class="text-btn" id="favoritesToggle">☆ Избранное</button></div>
+      </section>
+
+      <!-- APPEARANCE PANEL -->
+      <section class="panel appearance-panel" id="appearancePanel" data-panel="appearancePanel" style="left:925px;top:18px;width:460px;height:640px">
+        <div class="panel-header drag-handle"><div class="panel-title"><span class="panel-symbol">✦</span><div><b>Advanced Appearance Studio</b><small>Редактор каждого элемента интерфейса</small></div></div><div class="panel-actions"><button class="icon-btn subtle" id="undoStyleBtn" title="Сбросить последнее действие">↶</button><button class="icon-btn subtle" data-action="close">×</button></div></div>
+        <div class="appearance-tabs" id="appearanceTabs"><button class="appearance-tab active" data-tab="elements">Элементы</button><button class="appearance-tab" data-tab="messages">Сообщения</button><button class="appearance-tab" data-tab="background">Фон</button><button class="appearance-tab" data-tab="fonts">Шрифты</button><button class="appearance-tab" data-tab="effects">Эффекты</button><button class="appearance-tab" data-tab="layout">Компоновка</button><button class="appearance-tab" data-tab="css">CSS</button></div>
+        <div class="appearance-body">
+          <div class="editor-controls">
+            <div class="editor-section-heading"><span>Редактируемый элемент</span><span class="live-tag">● LIVE</span></div>
+            <select id="targetElement" class="field-select">
+              <option value="message">Сообщение целиком</option><option value="username">Никнейм пользователя</option><option value="usernamePlate">Плашка никнейма</option><option value="messageText">Текст сообщения</option><option value="badge">Бейджи и статусы</option><option value="emote">Эмоуты</option><option value="timestamp">Время сообщения</option><option value="composer">Поле ввода</option><option value="chatBackground">Фон чата</option><option value="appBackground">Фон приложения</option>
+            </select>
+            <div class="editor-preview-mini" id="miniPreview"><span class="mini-badge">◆</span><span class="mini-user">Username</span><span class="mini-text">Пример сообщения Kappa</span></div>
+            <div class="control-row"><label>Цвет текста</label><div class="color-control"><input type="color" id="textColor" value="#f5f0ff"/><input type="text" id="textColorHex" value="#f5f0ff" class="hex-input"/></div></div>
+            <div class="control-row"><label>Цвет фона</label><div class="color-control"><input type="color" id="fillColor" value="#27185b"/><input type="text" id="fillColorHex" value="#27185b" class="hex-input"/></div></div>
+            <div class="control-row"><label>Прозрачность</label><div class="range-wrap"><input type="range" id="elementOpacity" min="0" max="100" value="86"/><output id="elementOpacityOut">86%</output></div></div>
+            <div class="control-row"><label>Размер</label><div class="range-wrap"><input type="range" id="elementSize" min="8" max="36" value="14"/><output id="elementSizeOut">14 px</output></div></div>
+            <div class="control-row"><label>Скругление</label><div class="range-wrap"><input type="range" id="elementRadius" min="0" max="40" value="18"/><output id="elementRadiusOut">18 px</output></div></div>
+            <div class="control-row"><label>Внутренние отступы</label><div class="range-wrap"><input type="range" id="elementPadding" min="0" max="32" value="12"/><output id="elementPaddingOut">12 px</output></div></div>
+            <div class="control-row"><label>Рамка</label><label class="switch"><input type="checkbox" id="borderEnabled" checked/><span></span></label></div>
+            <div class="control-row"><label>Толщина рамки</label><div class="range-wrap"><input type="range" id="borderWidth" min="0" max="6" value="1"/><output id="borderWidthOut">1 px</output></div></div>
+            <div class="control-row"><label>Свечение</label><label class="switch"><input type="checkbox" id="glowEnabled" checked/><span></span></label></div>
+            <div class="control-row"><label>Сила свечения</label><div class="range-wrap"><input type="range" id="glowStrength" min="0" max="40" value="18"/><output id="glowStrengthOut">18 px</output></div></div>
+            <div class="control-row"><label>Градиент</label><label class="switch"><input type="checkbox" id="gradientEnabled" checked/><span></span></label></div>
+            <div class="control-row"><label>Второй цвет</label><div class="color-control"><input type="color" id="gradientColor" value="#a35cff"/><input type="text" id="gradientColorHex" value="#a35cff" class="hex-input"/></div></div>
+          </div>
+          <div class="editor-preview-column">
+            <div class="preview-head"><b>Живой предпросмотр</b><button class="text-btn" id="resetElementBtn">Сбросить элемент</button></div>
+            <div class="chat-preview-surface" id="chatPreviewSurface">
+              <div class="preview-message"><div class="preview-nameplate"><span class="preview-badges">✦ ♛</span><b id="previewUsername">ShadowRaven</b></div><div class="preview-bubble" id="previewBubble"><span id="previewText">Привет! Как тебе оформление?</span><span class="preview-emote">💜</span></div></div>
+              <div class="preview-message"><div class="preview-nameplate"><span class="preview-badges">♛</span><b>PixelDreamer</b></div><div class="preview-bubble alt"><span>Градиенты выглядят отлично!</span><span>✨</span></div></div>
+              <div class="preview-message"><div class="preview-nameplate"><span class="preview-badges">◆</span><b>StreamFan</b></div><div class="preview-bubble blue"><span>Можно загрузить свой фон?</span><span>🐱</span></div></div>
+            </div>
+            <div class="preview-caption">Превью использует тестовые сообщения. Реальный чат оформляется теми же правилами.</div>
+            <div class="subsection-title">Быстрые стили</div>
+            <div class="swatch-row"><button class="style-swatch violet" data-quickstyle="violet" title="Violet Gradient"></button><button class="style-swatch pink" data-quickstyle="pink" title="Pink Glow"></button><button class="style-swatch blue" data-quickstyle="blue" title="Blue Aurora"></button><button class="style-swatch mono" data-quickstyle="mono" title="AMOLED"></button><button class="style-swatch custom" data-quickstyle="custom" title="Custom"></button></div>
+            <div class="subsection-title">Применение</div>
+            <div class="apply-row"><button class="btn btn-secondary" id="applyMyStyleBtn">Мой стиль</button><button class="btn btn-primary" id="applyStreamerStyleBtn">♛ Применить стиль стримера</button></div>
+            <label class="check-line"><input type="checkbox" id="streamerStylePreview" checked/> Предпросмотр стиля стримера в Viewer Mode</label>
+            <button class="btn btn-ghost full" id="saveThemeBtn">＋ Сохранить как новую тему</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODERATION PANEL -->
+      <section class="panel moderation-panel" id="moderationPanel" data-panel="moderationPanel" style="left:18px;top:610px;width:590px;height:285px">
+        <div class="panel-header drag-handle"><div class="panel-title"><span class="panel-symbol">⬡</span><div><b>Moderation Center</b><small>Управление чатом и пользователями</small></div></div><div class="panel-actions"><span class="permission-tag" id="moderatorPermission">Демо · без прав</span><button class="icon-btn subtle" data-action="close">×</button></div></div>
+        <div class="moderation-tabs"><button class="moderation-tab active" data-modtab="actions">Действия</button><button class="moderation-tab" data-modtab="filters">Фильтры</button><button class="moderation-tab" data-modtab="bans">Баны</button><button class="moderation-tab" data-modtab="unban">Разбан</button></div>
+        <div class="moderation-content" id="moderationContent">
+          <div class="mod-action-grid"><button class="mod-action" data-modaction="timeout"><span>◷</span><b>Timeout</b><small>10 минут</small></button><button class="mod-action danger" data-modaction="ban"><span>⊘</span><b>Ban</b><small>Навсегда</small></button><button class="mod-action" data-modaction="delete"><span>⌫</span><b>Удалить</b><small>Сообщение</small></button><button class="mod-action" data-modaction="clear"><span>▤</span><b>Очистить</b><small>Чат</small></button></div>
+          <div class="mod-toggles"><label><span>Slow Mode</span><input type="checkbox" id="slowModeToggle"/><small>30 сек</small></label><label><span>Follower Mode</span><input type="checkbox" id="followerModeToggle"/></label><label><span>Subscriber Mode</span><input type="checkbox" id="subscriberModeToggle"/></label><label><span>Emote Only</span><input type="checkbox" id="emoteModeToggle"/></label><label><span>Shield Mode</span><input type="checkbox" id="shieldModeToggle"/></label></div>
+        </div>
+        <div class="mod-footer"><span>ⓘ Модераторские действия доступны при наличии прав Twitch и соответствующих OAuth-разрешений.</span><button class="text-btn" id="openTwitchSettingsBtn">Настроить доступ →</button></div>
+      </section>
+
+      <!-- MULTI CHAT -->
+      <section class="panel multi-panel" id="multiPanel" data-panel="multiPanel" style="left:630px;top:460px;width:400px;height:280px">
+        <div class="panel-header drag-handle"><div class="panel-title"><span class="panel-symbol">▥</span><div><b>Multi-Chat</b><small>Несколько каналов одновременно</small></div></div><div class="panel-actions"><button class="icon-btn subtle" id="addMultiChannelBtn" title="Добавить канал">＋</button><button class="icon-btn subtle" data-action="close">×</button></div></div>
+        <div class="multi-channels" id="multiChannels"><div class="multi-channel"><div class="multi-channel-head"><span class="tiny-dot green"></span><b>twitch</b><small>Demo</small></div><div class="multi-msg"><b class="name-purple">LirikFan:</b> PogU <span>💜</span></div><div class="multi-msg"><b class="name-blue">PixelDreamer:</b> Привет!</div></div><div class="multi-channel"><div class="multi-channel-head"><span class="tiny-dot violet-dot"></span><b>pokimane</b><small>Demo</small></div><div class="multi-msg"><b class="name-pink">CatLover:</b> LETS GO</div><div class="multi-msg"><b class="name-blue">StreamFan:</b> Kappa</div></div></div>
+        <div class="multi-footer"><span>Каждый канал открывается в отдельной панели чата.</span><button class="btn btn-secondary btn-small" id="addMultiChannelBtn2">＋ Добавить канал</button></div>
+      </section>
+
+      <!-- PRESETS PANEL -->
+      <section class="panel presets-panel hidden" id="presetsPanel" data-panel="presetsPanel" style="left:680px;top:470px;width:410px;height:340px">
+        <div class="panel-header drag-handle"><div class="panel-title"><span class="panel-symbol">◈</span><div><b>Пресеты и темы</b><small>Независимые профили оформления</small></div></div><div class="panel-actions"><button class="icon-btn subtle" data-action="close">×</button></div></div>
+        <div class="preset-cards"><button class="preset-card selected" data-preset="viewer"><div class="preset-art viewer-art"><span></span><span></span><span></span></div><b>Viewer Preset</b><small>Зрительский интерфейс</small></button><button class="preset-card" data-preset="streamer"><div class="preset-art streamer-art"><span></span><span></span><span></span></div><b>Streamer Preset</b><small>Оформление стримера</small></button></div>
+        <div class="preset-actions"><button class="btn btn-primary" id="applyPresetBtn">Применить выбранный пресет</button><button class="btn btn-secondary" id="exportThemeBtn">Экспорт темы</button><button class="btn btn-secondary" id="importThemeBtn">Импорт темы</button><input type="file" id="importThemeInput" accept=".json,application/json" hidden/></div>
+        <div class="preset-note">Можно создавать дополнительные темы, не ограничиваясь двумя базовыми пресетами.</div><div class="custom-theme-list" id="customThemeList"></div>
+      </section>
+
+      <!-- EXTENSIONS PANEL -->
+      <section class="panel extensions-panel hidden" id="extensionsPanel" data-panel="extensionsPanel" style="left:710px;top:500px;width:410px;height:330px">
+        <div class="panel-header drag-handle"><div class="panel-title"><span class="panel-symbol">⌘</span><div><b>Extension Manager</b><small>Источники эмоутов и пользовательские виджеты</small></div></div><div class="panel-actions"><button class="icon-btn subtle" data-action="close">×</button></div></div>
+        <div class="extension-list">
+          <div class="extension-row"><div class="extension-logo logo-7tv">7</div><div class="extension-info"><b>7TV</b><small>Канальные и глобальные эмоуты</small></div><label class="switch"><input type="checkbox" id="provider7tv" checked/><span></span></label></div>
+          <div class="extension-row"><div class="extension-logo logo-bttv">B</div><div class="extension-info"><b>BetterTTV</b><small>Эмоуты и бейджи</small></div><label class="switch"><input type="checkbox" id="providerBttv" checked/><span></span></label></div>
+          <div class="extension-row"><div class="extension-logo logo-ffz">F</div><div class="extension-info"><b>FrankerFaceZ</b><small>Эмоуты, наборы и модификаторы</small></div><label class="switch"><input type="checkbox" id="providerFfz" checked/><span></span></label></div>
+          <div class="extension-row"><div class="extension-logo logo-custom">＋</div><div class="extension-info"><b>Custom Widget</b><small>URL совместимого виджета / Browser Source</small></div><button class="btn btn-secondary btn-small" id="addWidgetBtn">Добавить</button></div>
+        </div>
+        <div class="extension-note">Не каждое Twitch Extension можно встроить вне сайта Twitch. Внешние виджеты требуют совместимого URL или собственного адаптера.</div><div class="custom-widget-mount" id="customWidgetMount"><div class="muted-note">Здесь появится подключённый веб-виджет.</div></div>
+      </section>
+
+      <!-- SETTINGS PANEL -->
+      <section class="panel settings-panel hidden" id="settingsPanel" data-panel="settingsPanel" style="left:730px;top:520px;width:450px;height:370px">
+        <div class="panel-header drag-handle"><div class="panel-title"><span class="panel-symbol">⚙</span><div><b>Настройки приложения</b><small>Авторизация, окно и поведение</small></div></div><div class="panel-actions"><button class="icon-btn subtle" data-action="close">×</button></div></div>
+        <div class="settings-scroll">
+          <div class="settings-block"><h3>Подключение Twitch</h3><label class="field-label">Twitch Client ID</label><input id="clientIdInput" class="text-field" placeholder="Вставьте Client ID из Twitch Developer Console"/><div class="settings-actions"><button class="btn btn-primary" id="loginTwitchBtn">Войти через Twitch OAuth</button><button class="btn btn-secondary" id="logoutTwitchBtn">Отключить</button></div><p class="muted-note">Redirect URI: <code>http://localhost:17563/auth/callback</code><br/>Добавьте этот адрес в OAuth Redirect URLs вашего Twitch-приложения. Используется PKCE, Client Secret не нужен.</p><div class="scope-note">Разрешения запрашиваются для чтения/отправки чата и модерации. Twitch может не разрешить отдельные действия, если у аккаунта нет прав модератора.</div><div class="settings-divider"></div><h3>Альтернативный вход по OAuth-токену</h3><p class="muted-note">Если у вас уже есть Twitch User Access Token, его можно вставить здесь. Токен должен быть выдан для Client ID выше и содержать нужные разрешения.</p><label class="field-label" for="manualTokenInput">OAuth Access Token</label><input id="manualTokenInput" class="text-field" type="password" autocomplete="off" spellcheck="false" placeholder="Вставьте токен (безопасно скрыт)"/><div class="settings-actions"><button class="btn btn-secondary" id="importTokenBtn">Проверить и войти по токену</button><button class="btn btn-ghost" id="clearTokenInputBtn">Очистить поле</button></div><p class="muted-note">Токен проверяется через Twitch /validate. Сохраняется зашифрованно средствами Windows, если доступно; иначе остаётся только в памяти до закрытия приложения. Не вставляйте сюда пароль, cookies браузера или токен из неизвестного сайта.</p></div>
+          <div class="settings-block"><h3>Окно приложения</h3><div class="setting-line"><span>Поверх всех окон</span><label class="switch"><input type="checkbox" id="alwaysOnTopToggle"/><span></span></label></div><div class="setting-line"><span>Прозрачность окна</span><div class="range-wrap"><input type="range" id="windowOpacity" min="35" max="100" value="100"/><output id="windowOpacityOut">100%</output></div></div><div class="setting-line"><span>Streamer Mode: разрешить отправку</span><label class="switch"><input type="checkbox" id="streamerSendToggle"/><span></span></label></div><div class="setting-line"><span>OBS Overlay</span><button class="btn btn-primary btn-small" id="openObsOverlayBtn">Открыть окно</button></div><div class="setting-line"><span>URL для OBS Browser Source</span><button class="btn btn-secondary btn-small" id="copyObsUrlBtn">Копировать</button></div><div class="setting-line"><span>Кликабельность overlay</span><label class="switch"><input type="checkbox" id="overlayClickThroughToggle" checked/><span></span></label></div><p class="muted-note" id="obsOverlayStatus">http://127.0.0.1:17564/overlay · приложение должно быть запущено</p><div class="setting-line"><span>Сохранять положение панелей</span><label class="switch"><input type="checkbox" id="saveLayoutToggle" checked/><span></span></label></div></div>
+          <div class="settings-block"><h3>Вид чата</h3><div class="setting-line"><span>Плотность сообщений</span><select class="field-select compact" id="densitySelect"><option value="compact">Компактная</option><option value="standard" selected>Стандартная</option><option value="spacious">Просторная</option></select></div><div class="setting-line"><span>Показывать время сообщений</span><label class="switch"><input type="checkbox" id="timestampsToggle"/><span></span></label></div><div class="setting-line"><span>Анимации сообщений</span><label class="switch"><input type="checkbox" id="animationsToggle" checked/><span></span></label></div></div>
+        </div>
+      </section>
+
+      <div class="workspace-hint" id="workspaceHint">Совет: перетащите панель за верхнюю полосу · изменяйте размер за правый нижний угол</div>
+    </main>
+
+    <footer class="statusbar">
+      <div class="status-left"><span class="status-orb" id="statusOrb"></span><span id="statusText">Демо-режим · Twitch не подключён</span><span class="status-separator">|</span><span id="activeThemeText">Тема: Violet Gradient</span></div>
+      <div class="status-right"><button class="status-link" id="toggleAllPanelsBtn">Показать панели</button><span>Окно</span><input type="range" id="footerOpacity" min="35" max="100" value="100"/><b id="footerOpacityOut">100%</b></div>
+    </footer>
+  </div>
+  <div class="toast-region" id="toastRegion"></div>
+  <div class="modal-backdrop hidden" id="modalBackdrop"><div class="modal" id="modal"><div class="modal-header"><b id="modalTitle">Действие</b><button class="icon-btn subtle" id="modalClose">×</button></div><div class="modal-body" id="modalBody"></div><div class="modal-actions" id="modalActions"></div></div></div>
+  <script src="renderer.js"></script>
+</body>
+</html>
